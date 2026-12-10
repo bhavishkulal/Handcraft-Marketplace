@@ -1,5 +1,7 @@
 // ===== 1. Data =====
 const API_BASE_URL = window.HANDMADE_HUB_API_URL;
+const MAX_PRODUCT_IMAGE_SIZE = 4 * 1024 * 1024;
+const PRODUCT_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 let cartSessionId = localStorage.getItem("handmadeHubSession");
 
 localStorage.removeItem("handmadeHubAccessToken");
@@ -333,7 +335,7 @@ async function addNewProduct(event) {
     const category = document.getElementById("productCategory").value;
     const price = Number(document.getElementById("productPrice").value);
     const description = document.getElementById("productDescription").value.trim();
-    const image = document.getElementById("productImage").value.trim();
+    const imageFile = document.getElementById("productImage").files[0] || null;
 
     // Validation: add new conditions here
     message.className = "error";
@@ -345,8 +347,35 @@ async function addNewProduct(event) {
         message.textContent = "Enter a price greater than 0.";
         return;
     }
+    if (imageFile && !PRODUCT_IMAGE_TYPES.has(imageFile.type)) {
+        message.textContent = "Choose a JPG, PNG, or WebP image.";
+        return;
+    }
+    if (imageFile && imageFile.size > MAX_PRODUCT_IMAGE_SIZE) {
+        message.textContent = "Choose an image that is 4 MB or smaller.";
+        return;
+    }
 
+    const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+    let image = "images/default.jpg";
     try {
+        submitButton.disabled = true;
+        message.className = "form-message";
+        if (imageFile) {
+            message.textContent = "Uploading image...";
+            const uploadResponse = await fetch(API_BASE_URL + "/api/product-images", {
+                method: "POST",
+                headers: { "Content-Type": imageFile.type },
+                body: imageFile
+            });
+            const uploadResult = await readApiResponse(uploadResponse);
+            if (typeof uploadResult.url !== "string") {
+                throw new Error("The image upload did not return a URL.");
+            }
+            image = uploadResult.url;
+        }
+
+        message.textContent = "Saving product...";
         const response = await fetch(API_BASE_URL + "/api/products", {
             method: "POST",
             headers: {
@@ -366,11 +395,15 @@ async function addNewProduct(event) {
         products.push(product);
         document.getElementById("sellerForm").reset();
         message.className = "success";
-        message.textContent = "Product saved to Supabase.";
+        message.textContent = imageFile
+            ? "Image and product saved to Supabase."
+            : "Product saved to Supabase.";
         resetFilters();
     } catch (error) {
         message.className = "error form-message";
         message.textContent = error.message;
+    } finally {
+        submitButton.disabled = false;
     }
 }
 

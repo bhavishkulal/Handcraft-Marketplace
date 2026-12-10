@@ -1,9 +1,10 @@
 import os
 from pathlib import Path
+from uuid import uuid4
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -15,6 +16,13 @@ load_dotenv(Path(__file__).parent / ".env")
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
 SUPABASE_API_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "") or os.getenv("SUPABASE_ANON_KEY", "")
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SECRET_KEY", "") or os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+MAX_PRODUCT_IMAGE_SIZE = 4 * 1024 * 1024
+PRODUCT_IMAGE_BUCKET = "product-images"
+PRODUCT_IMAGE_EXTENSIONS = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+}
 CORS_ORIGINS = [
     origin.strip().rstrip("/")
     for origin in os.getenv("CORS_ORIGINS", "http://127.0.0.1:4173").split(",")
@@ -130,6 +138,67 @@ async def create_product(product: ProductInput):
         },
     )
     return rows[0]
+
+
+def has_valid_product_image_signature(content_type: str, image_data: bytes) -> bool:
+    if content_type == "image/jpeg":
+        return image_data.startswith(b"\xff\xd8\xff")
+    if content_type == "image/png":
+        return image_data.startswith(b"\x89PNG\r\n\x1a\n")
+    if content_type == "image/webp":
+        return image_data.startswith(b"RIFF") and image_data[8:12] == b"WEBP"
+    return False
+
+
+@app.post("/api/product-images")
+async def upload_product_image(request: Request):
+    if not SUPABASE_URL:
+        raise HTTPException(status_code=503, detail="SUPABASE_URL is not configured.")
+    if not SUPABASE_SERVICE_ROLE_KEY:
+        raise HTTPException(status_code=503, detail="A server-only Supabase secret key is required for image uploads.")
+
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    extension = PRODUCT_IMAGE_EXTENSIONS.get(content_type)
+    if extension is None:
+        raise HTTPException(status_code=415, detail="Choose a JPG, PNG, or WebP image.")
+
+    image_data = await request.body()
+    if not image_data:
+        raise HTTPException(status_code=400, detail="Choose an image to upload.")
+    if len(image_data) > MAX_PRODUCT_IMAGE_SIZE:
+        raise HTTPException(status_code=413, detail="Choose an image that is 4 MB or smaller.")
+    if not has_valid_product_image_signature(content_type, image_data):
+        raise HTTPException(status_code=415, detail="The selected file is not a valid supported image.")
+
+    file_name = uuid4().hex + "." + extension
+    upload_url = SUPABASE_URL + "/storage/v1/object/" + PRODUCT_IMAGE_BUCKET + "/" + file_name
+    headers = supabase_headers(use_service_role=True)
+    headers.update({
+        "Content-Type": content_type,
+        "Cache-Control": "max-age=31536000",
+        "x-upsert": "false",
+    })
+
+    try:
+        async with httpx.AsyncClient(timeout=30) as client:
+            response = await client.post(upload_url, content=image_data, headers=headers)
+    except httpx.RequestError as error:
+        raise HTTPException(status_code=502, detail="Could not connect to Supabase Storage.") from error
+
+    if response.status_code >= 400:
+        raise HTTPException(
+            status_code=502,
+            detail="Supabase Storage rejected the image upload. Check the product-images bucket and its limits.",
+        )
+
+    public_url = (
+        SUPABASE_URL
+        + "/storage/v1/object/public/"
+        + PRODUCT_IMAGE_BUCKET
+        + "/"
+        + file_name
+    )
+    return {"url": public_url}
 
 
 @app.post("/api/orders/{session_id}")

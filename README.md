@@ -40,6 +40,9 @@ handmade-hub/
 |-- scripts/
 |   `-- build-frontend.js         # Prepares static files for Vercel
 |
+|-- tests/
+|   `-- test_product_image_upload.py # Upload validation and Storage request tests
+|
 `-- backend/
     |-- main.py                   # FastAPI routes and Supabase requests
     |-- supabase_schema.sql       # Database tables, policies, and demo-order function
@@ -65,15 +68,16 @@ and uses pyproject.toml and vercel.json for the Python app and build settings.
 
 ## Supabase setup
 1. Open the Supabase project SQL Editor.
-2. Run the complete contents of `backend/supabase_schema.sql`.
+2. Run the complete contents of `backend/supabase_schema.sql`. If the tables already exist, run the updated script again to create the `product-images` Storage bucket.
 3. Keep `backend/.env` private. It contains the project URL and API keys for this app.
 
-Use the publishable key for regular requests and the secret key only for server-side demo-order recording. Never place the secret key in browser JavaScript or commit `.env`.
+Use the publishable key for regular requests. The secret key is only used server-side for demo-order recording and product image uploads. Never place it in browser JavaScript or commit `.env`.
 
 ## Public marketplace
 - Visitors can browse, use the cart, and submit product listings without an account.
 - Product listings and seller details are public.
-- Keep `SUPABASE_SECRET_KEY` in `backend/.env` for server-side demo-order recording. Never put it in frontend files or commit `.env`.
+- Seller photos are uploaded to the public `product-images` bucket. JPG, PNG, and WebP files up to 4 MB are accepted.
+- Keep `SUPABASE_SECRET_KEY` in `backend/.env` for server-side demo-order recording and image uploads. Never put it in frontend files or commit `.env`.
 - In the Supabase SQL Editor, run `backend/supabase_schema.sql` to create the tables and permit public product inserts.
 
 The **Buy now** button records a simulated demo order; it does not collect payment.
@@ -104,7 +108,7 @@ Vercel serves the static storefront and runs FastAPI as a Python Function on the
 1. Import this repository into Vercel and set its Root Directory to the repository root, not `backend`. Vercel uses `app.py` and the dependencies in `pyproject.toml`; `vercel.json` runs the frontend build.
 2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` in Vercel's project environment variables. Keep the secret key server-side.
 3. Leave `HANDMADE_HUB_API_URL` unset to use same-origin `/api/...` requests. Set it only if the API is hosted at a separate HTTPS URL.
-4. Confirm the Supabase schema has been applied. The publishable key is used for public product/cart requests; the secret key is only used by FastAPI for demo-order recording.
+4. Confirm the Supabase schema has been applied. The publishable key is used for public product/cart requests; the secret key is used by FastAPI for demo-order recording and image uploads.
 
 Public product submissions are unauthenticated and demo orders are not payments. Add moderation and abuse controls before using the marketplace for real customers.
 
@@ -119,7 +123,7 @@ Public product submissions are unauthenticated and demo orders are not payments.
 - `DELETE /api/cart/{session_id}`
 
 ## Future improvements
-Real payment processing, image upload, seller accounts, moderation, editing listings and order history.
+Real payment processing, seller accounts, moderation, editing listings and order history.
 
 ## Sample photo credits
 Sample product photos are downloaded locally from Pexels so the page does not depend on remote image loading:
