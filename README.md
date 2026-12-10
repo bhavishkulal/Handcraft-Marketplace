@@ -15,19 +15,50 @@ Create a simple frontend for browsing products, filtering categories, managing a
 - FastAPI
 - Supabase
 
-## Folder structure
-    app.py
-    index.html
-    css/style.css
-    js/script.js
-    images/
-    backend/main.py
-    backend/supabase_schema.sql
-    backend/requirements.txt
-    pyproject.toml
-    scripts/build-frontend.js
-    vercel.json
-    README.md
+## Project structure
+```text
+handmade-hub/
+|-- app.py                        # Vercel entry point for the FastAPI application
+|-- index.html                    # Storefront page
+|-- pyproject.toml                # Python dependencies and Vercel settings
+|-- vercel.json                   # Vercel frontend build command
+|-- README.md                     # Setup, deployment, and project guide
+|-- .gitignore                    # Keeps secrets and generated files out of Git
+|
+|-- css/
+|   `-- style.css                 # Storefront layout and visual styles
+|
+|-- js/
+|   |-- config.js                 # Local API URL for development
+|   `-- script.js                 # Product browsing, cart, and seller form
+|
+|-- images/                       # Product photos and image fallback
+|
+|-- scripts/
+|   `-- build-frontend.js         # Prepares static files for Vercel
+|
+`-- backend/
+    |-- main.py                   # FastAPI routes and Supabase requests
+    |-- supabase_schema.sql       # Database tables, policies, and demo-order function
+    |-- requirements.txt          # Dependencies for local backend development
+    |-- .env.example              # Template for local environment variables
+    `-- .env                      # Local secrets only; ignored by Git
+```
+
+### How the parts work together
+```text
+Visitor's browser
+    |  storefront: index.html + css/ + js/ + images/
+    |  requests to /api/...
+    v
+app.py -> backend/main.py (FastAPI)
+    |  reads server-side Supabase environment variables
+    v
+Supabase (products, carts, and demo orders)
+
+Vercel runs scripts/build-frontend.js to prepare the storefront
+and uses pyproject.toml and vercel.json for the Python app and build settings.
+```
 
 ## Supabase setup
 1. Open the Supabase project SQL Editor.
