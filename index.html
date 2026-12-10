@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Handmade Hub - discover unique products crafted by local artisans.">
+  <title>Handmade Hub | Crafted with Love</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Navigation bar -->
+  <header class="navbar">
+    <a href="#home" class="logo" aria-label="Handmade Hub home">
+      <span class="logo-mark">H</span>
+      <span>Handmade <strong>Hub</strong></span>
+    </a>
+    <button id="menuButton" class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="navLinks" class="nav-links" aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#categories">Categories</a>
+      <a href="#products">Products</a>
+      <a href="#seller">Become a Seller</a>
+    </nav>
+    <button id="cartButton" class="cart-button" type="button" aria-label="Open shopping cart">
+      <span class="cart-icon" aria-hidden="true">Bag</span>
+      <span id="cartCount" class="cart-count">0</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- Hero section -->
+    <section id="home" class="hero">
+      <div class="hero-content">
+        <p class="eyebrow"><span></span> Crafted with love. Made by artisans.</p>
+        <h1>Discover the beauty<br>of <em>handmade.</em></h1>
+        <p class="hero-description">Explore unique creations crafted by talented artisans. Every piece carries a story, made slowly and thoughtfully.</p>
+        <div class="hero-actions">
+          <a href="#products" class="btn">Explore Products <span aria-hidden="true">→</span></a>
+          <a href="#seller" class="btn btn-secondary">Become a Seller</a>
+        </div>
+        <div class="hero-proof">
+          <div class="proof-avatars" aria-hidden="true">
+            <span>R</span><span>M</span><span>A</span>
+          </div>
+          <p><strong>120+ artisans</strong><br>sharing their craft</p>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <div class="hero-pattern" aria-hidden="true"></div>
+        <div class="hero-image-wrap">
+          <img src="images/pottery.jpg" alt="Handmade pottery" class="hero-image">
+        </div>
+        <div class="floating-card floating-card-top">
+          <span class="floating-icon">✦</span>
+          <p><strong>100% handmade</strong><br>Thoughtfully crafted</p>
+        </div>
+        <div class="floating-card floating-card-bottom">
+          <p><strong>Every piece</strong><br>has a story</p>
+          <span class="floating-arrow">↗</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust strip -->
+    <section class="trust-strip" aria-label="Marketplace benefits">
+      <div><span class="trust-icon">◇</span><p><strong>Unique finds</strong><small>Made one at a time</small></p></div>
+      <div><span class="trust-icon">♡</span><p><strong>Support artisans</strong><small>Buy with a purpose</small></p></div>
+      <div><span class="trust-icon">✓</span><p><strong>Secure shopping</strong><small>A simple, trusted cart</small></p></div>
+    </section>
+
+    <!-- Categories -->
+    <section id="categories" class="section categories-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Browse the collection</p>
+          <h2>Find your <em>favourite</em></h2>
+        </div>
+        <p class="section-note">Discover one-of-a-kind pieces<br>for every corner of your life.</p>
+      </div>
+      <div id="categoryList" class="category-list"></div>
+    </section>
+
+    <!-- Products -->
+    <section id="products" class="section products-section">
+      <div class="section-heading product-heading">
+        <div>
+          <p class="section-kicker">Handpicked for you</p>
+          <h2>Popular <em>creations</em></h2>
+        </div>
+        <div class="filters">
+          <label class="search-box" for="searchInput">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" id="searchInput" placeholder="Search handmade pieces">
+          </label>
+          <button id="resetButton" class="reset-button" type="button">Clear filters</button>
+        </div>
+      </div>
+      <p id="noResults" class="no-results hidden">No products match. Try another name or clear the filters.</p>
+      <div id="productGrid" class="product-grid"></div>
+    </section>
+
+    <!-- Seller form -->
+    <section id="seller" class="seller-section">
+      <div class="seller-inner">
+        <div class="seller-copy">
+          <p class="section-kicker">For local makers</p>
+          <h2>Share your craft<br>with the <em>world.</em></h2>
+          <p>No account needed. Add your handmade creations in a few steps; submitted product details will be visible publicly.</p>
+          <div class="seller-feature"><span>01</span><p><strong>Create</strong><br>Complete the product details</p></div>
+          <div class="seller-feature"><span>02</span><p><strong>Share</strong><br>Your work appears instantly</p></div>
+        </div>
+        <form id="sellerForm" novalidate>
+          <h3>List a handmade product</h3>
+          <div class="form-grid">
+            <label>Artisan name
+              <input type="text" id="artisanName" placeholder="Your name or studio">
+            </label>
+            <label>Product name
+              <input type="text" id="productName" placeholder="Name of your creation">
+            </label>
+            <label>Category
+              <select id="productCategory"></select>
+            </label>
+            <label>Price (₹)
+              <input type="number" id="productPrice" placeholder="0" min="1">
+            </label>
+            <label class="full-field">Description
+              <textarea id="productDescription" rows="3" placeholder="Tell customers about your craft"></textarea>
+            </label>
+            <label class="full-field">Image URL <span>(optional)</span>
+              <input type="url" id="productImage" placeholder="https://example.com/image.jpg">
+            </label>
+          </div>
+          <p id="formMessage" class="form-message"></p>
+          <button type="submit" class="btn form-button">Add Product <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a href="#home" class="logo footer-logo"><span class="logo-mark">H</span><span>Handmade <strong>Hub</strong></span></a>
+        <p>Where thoughtful crafts find<br>their homes and artisans shine.</p>
+      </div>
+      <div class="footer-links">
+        <div><h3>Explore</h3><a href="#categories">Categories</a><a href="#products">All products</a></div>
+        <div><h3>Community</h3><a href="#seller">Become a seller</a><a href="#home">Our story</a></div>
+        <div><h3>Contact</h3><a href="mailto:hello@handmadehub.in">hello@handmadehub.in</a><span>+91 00000 00000</span></div>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2026 Handmade Hub</p><p>Crafted with care in India</p></div>
+  </footer>
+
+  <!-- Shopping cart drawer -->
+  <div id="cartBackdrop" class="cart-backdrop hidden"></div>
+  <aside id="cartPanel" class="cart-panel" aria-label="Shopping cart" aria-hidden="true">
+    <div class="cart-header">
+      <div><p class="section-kicker">Your selection</p><h2>Shopping cart</h2></div>
+      <button id="closeCart" class="close-cart" type="button" aria-label="Close cart">×</button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-footer">
+      <div class="cart-total"><span>Estimated total</span><strong id="cartTotal">₹0</strong></div>
+      <button id="buyButton" class="buy-button" type="button" disabled>Buy now <span aria-hidden="true">→</span></button>
+      <p class="checkout-note">Checkout is a demo step; no payment will be taken.</p>
+      <button id="clearCart" class="clear-cart" type="button">Clear cart</button>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="js/config.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
