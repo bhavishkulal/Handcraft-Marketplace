@@ -1,5 +1,5 @@
 // ===== 1. Data =====
-const API_BASE_URL = window.HANDMADE_HUB_API_URL || "http://127.0.0.1:8000";
+const API_BASE_URL = window.HANDMADE_HUB_API_URL;
 let cartSessionId = localStorage.getItem("handmadeHubSession");
 
 localStorage.removeItem("handmadeHubAccessToken");

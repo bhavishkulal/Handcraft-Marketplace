@@ -5,6 +5,7 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 
@@ -258,3 +259,8 @@ async def clear_cart(session_id: str):
         params={"session_id": "eq." + session_id},
     )
     return []
+
+
+frontend_directory = Path(__file__).resolve().parent.parent / "dist"
+if frontend_directory.is_dir():
+    app.mount("/", StaticFiles(directory=frontend_directory, html=True), name="frontend")

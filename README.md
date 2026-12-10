@@ -16,6 +16,7 @@ Create a simple frontend for browsing products, filtering categories, managing a
 - Supabase
 
 ## Folder structure
+    app.py
     index.html
     css/style.css
     js/script.js
@@ -23,8 +24,8 @@ Create a simple frontend for browsing products, filtering categories, managing a
     backend/main.py
     backend/supabase_schema.sql
     backend/requirements.txt
-    backend/.env
-    render.yaml
+    requirements.txt
+    scripts/build-frontend.js
     vercel.json
     README.md
 
@@ -63,13 +64,13 @@ Then open `http://127.0.0.1:4173`.
 The frontend also keeps a temporary local-storage fallback if the FastAPI server is offline.
 The cart's **Buy now** button records a simulated demo order; no payment is processed.
 
-## Deploy to Render and Vercel
-The Render Blueprint deploys FastAPI; Vercel builds and hosts the static storefront.
+## Deploy to Vercel
+Vercel serves the static storefront and runs FastAPI as a Python Function on the same domain.
 
-1. In Render, create a Blueprint from this repository and set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` when prompted. Copy the deployed API base URL.
-2. In Vercel, import this repository from its root and set `HANDMADE_HUB_API_URL` to the Render API base URL. `vercel.json` runs the static build and publishes `dist/`.
-3. After Vercel gives the site a URL, set Render's `CORS_ORIGINS` to that exact origin (for example, `https://your-site.vercel.app`) and redeploy the API. Separate multiple origins with commas.
-4. Confirm the Supabase schema has been applied. The publishable key is used for public product/cart requests; the secret key stays only in Render's environment.
+1. Import this repository into Vercel from its root. Vercel detects the root `app.py` and `requirements.txt`; `vercel.json` runs the frontend build.
+2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` in Vercel's project environment variables. Keep the secret key server-side.
+3. Leave `HANDMADE_HUB_API_URL` unset to use same-origin `/api/...` requests. Set it only if the API is hosted at a separate HTTPS URL.
+4. Confirm the Supabase schema has been applied. The publishable key is used for public product/cart requests; the secret key is only used by FastAPI for demo-order recording.
 
 Public product submissions are unauthenticated and demo orders are not payments. Add moderation and abuse controls before using the marketplace for real customers.
 
