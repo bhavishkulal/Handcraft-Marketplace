@@ -1,2 +1,13 @@
+[project]
+name = "handmade-hub"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "httpx",
+    "python-dotenv",
+]
+
 [tool.vercel.fastapi.static]
 cdn = true

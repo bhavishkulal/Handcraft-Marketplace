@@ -261,6 +261,4 @@ async def clear_cart(session_id: str):
     return []
 
 
-frontend_directory = Path(__file__).resolve().parent.parent / "dist"
-if frontend_directory.is_dir():
-    app.mount("/", StaticFiles(directory=frontend_directory, html=True), name="frontend")
+app.mount("/", StaticFiles(directory="dist", html=True, check_dir=False), name="frontend")

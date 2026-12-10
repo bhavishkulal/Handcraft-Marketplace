@@ -24,7 +24,7 @@ Create a simple frontend for browsing products, filtering categories, managing a
     backend/main.py
     backend/supabase_schema.sql
     backend/requirements.txt
-    requirements.txt
+    pyproject.toml
     scripts/build-frontend.js
     vercel.json
     README.md
@@ -67,7 +67,7 @@ The cart's **Buy now** button records a simulated demo order; no payment is proc
 ## Deploy to Vercel
 Vercel serves the static storefront and runs FastAPI as a Python Function on the same domain.
 
-1. Import this repository into Vercel from its root. Vercel detects the root `app.py` and `requirements.txt`; `vercel.json` runs the frontend build.
+1. Import this repository into Vercel and set its Root Directory to the repository root, not `backend`. Vercel uses `app.py` and the dependencies in `pyproject.toml`; `vercel.json` runs the frontend build.
 2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` in Vercel's project environment variables. Keep the secret key server-side.
 3. Leave `HANDMADE_HUB_API_URL` unset to use same-origin `/api/...` requests. Set it only if the API is hosted at a separate HTTPS URL.
 4. Confirm the Supabase schema has been applied. The publishable key is used for public product/cart requests; the secret key is only used by FastAPI for demo-order recording.
